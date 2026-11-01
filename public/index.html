@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1221">
+<title>NexaOne AI · Proyecto v0.10</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101b31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NexaOne AI">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<div>
+<div class="brand">✦ NexaOne AI <small style="font-size:10px;color:#adc0d8">STUDIO · v0.10</small>
+</div>
+<div class="muted">Crea · Organiza · Crece</div>
+</div>
+<button class="soft" onclick="go('profile')">⚙ Perfil</button>
+</header>
+<main class="shell">
+<section id="home" class="section on">
+<div class="hero">
+<span class="tag">✦ TU ESPACIO DIGITAL</span>
+<h1>Una idea puede convertirse en tu próximo gran proyecto.</h1>
+<p style="color:#c3d1e5">24 herramientas para contenido, empleo, finanzas, productividad, educación y negocios. La asistencia con IA está en fase de pruebas.</p>
+<button class="soft gold" onclick="go('tools')">Explorar herramientas →</button>
+<div class="stats">
+<span class="pill" id="countTools">
+</span>
+<span class="pill">✦ Gemini + modo local</span>
+<span class="pill">🌎 Interfaz en español</span>
+</div>
+</div>
+<h2>Accesos rápidos</h2>
+<div id="featured" class="grid">
+</div>
+<div class="panel">
+<h3>¿Qué hay de nuevo?</h3>
+<p>24 herramientas, guiones estructurados, análisis de contenido basado en datos aportados, proyectos locales y planes Nexa Start, Plus y Pro en vista previa.</p>
+<div class="notice">La conexión con IA necesita configuración y pruebas. No hay cobros ni generación de imágenes activos. La herramienta de diseño de imágenes crea prompts, no archivos de imagen.</div>
+</div>
+</section>
+<section id="tools" class="section">
+<h2>Biblioteca de herramientas</h2>
+<input id="search" placeholder="🔎 Buscar herramientas..." oninput="renderTools()">
+<div class="nav" id="categories">
+</div>
+<div class="grid" id="toolGrid">
+</div>
+</section>
+<section id="studio" class="section">
+<div class="row">
+<button class="soft" onclick="go('tools')">← Herramientas</button>
+<span class="tag" id="toolCat">
+</span>
+</div>
+<h2 id="toolName">
+</h2>
+<p class="muted" id="toolDesc">
+</p>
+<div class="split">
+<div class="panel">
+<h3>Configurar</h3>
+<div id="toolFields">
+</div>
+<div class="ai-actions">
+<button id="geminiGenerate" class="soft gold" type="button">✦ Generar con Gemini</button>
+<button class="soft" onclick="generate()" type="button">Usar plantilla local</button>
+</div>
+<p id="geminiStatus" role="status" aria-live="polite" class="muted">Gemini: comprobando conexión…</p>
+<p class="muted">Las respuestas de IA pueden contener errores. Revisa el resultado antes de usarlo.</p>
+</div>
+<div class="panel">
+<div class="row" style="justify-content:space-between">
+<h3>Tu resultado editable</h3>
+<span class="tag">Puedes modificarlo</span>
+</div>
+<p id="saveStatus" role="status" class="muted">
+</p>
+<textarea id="result" style="min-height:350px" placeholder="Aquí aparecerá tu resultado...">
+</textarea>
+<div class="row">
+<button class="soft gold" onclick="saveProject()">💾 Guardar proyecto</button>
+<button class="soft" onclick="copyText()">Copiar</button>
+<button class="soft" onclick="downloadText()">TXT</button>
+<button class="soft" onclick="printText()">PDF / Imprimir</button>
+</div>
+</div>
+</div>
+</section>
+<section id="projects" class="section">
+<h2>Mis proyectos</h2>
+<p class="muted">Guardados únicamente en este navegador. Puedes abrirlos, exportarlos o eliminarlos.</p>
+<div class="row">
+<button class="soft" onclick="exportAll()">Exportar copia JSON</button>
+<button class="soft" onclick="document.getElementById('importFile').click()">Importar copia JSON</button>
+<input class="hidden" type="file" id="importFile" accept="application/json" onchange="importAll(event)">
+</div>
+<div id="projectList">
+</div>
+</section>
+<section id="premium" class="section">
+<h2>Planes NexaOne AI</h2>
+<div class="panel">
+<h3>🪙 Créditos Nexa · tarifas propuestas</h3>
+<p>Consulta: 1 crédito · Guion o prompt: 2 · Auditoría: 3 · Imagen o edición: 10.</p>
+<p>
+<b>Regla de imágenes:</b> una sola imagen promocional por cuenta verificada, nunca una diaria. Las demás requieren suscripción, créditos y cupo mensual.</p>
+<div class="notice">Este es el catálogo de precios, NO una billetera real. No hay imágenes, pagos ni descuentos seguros de créditos habilitados hasta integrar un backend y presupuesto de API.</div>
+</div>
+<p class="muted">Precios propuestos en USD; ninguna compra está habilitada.</p>
+<div class="row" id="plans">
+</div>
+<div class="panel">
+<h3>Pasarela de pagos</h3>
+<p>PayPal está propuesto como primera opción. Los cobros recurrentes deben confirmarse para una cuenta empresarial de Ecuador. No se activará Premium sin verificación del pago en un servidor seguro.</p>
+<div class="notice">No introduzcas contraseñas, claves API ni datos de tarjetas en este prototipo.</div>
+</div>
+</section>
+<section id="profile" class="section">
+<h2>Perfil y configuración</h2>
+<div class="panel auth-shell" id="firebaseAuthBox">
+<h2>🔐 Tu cuenta NexaOne AI</h2>
+<p class="auth-note">Accede con Google, correo electrónico o como invitado. El acceso se verificará directamente con Firebase.</p>
+<div id="authSignedOut">
+<div class="auth-tabs">
+<button class="soft gold" type="button" data-auth-tab="login">Entrar</button>
+<button class="soft" type="button" data-auth-tab="register">Crear cuenta</button>
+<button class="soft" type="button" data-auth-tab="link">Sin contraseña</button>
+</div>
+<div class="auth-pane active" id="auth-login">
+<label for="authEmail">Correo electrónico</label>
+<input id="authEmail" type="email" autocomplete="email" placeholder="tu@correo.com">
+<label for="authPassword">Contraseña</label>
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+<div class="auth-actions">
+<button class="soft gold" id="authLogin" type="button">Iniciar sesión</button>
+<button class="soft" id="authReset" type="button">Olvidé mi contraseña</button>
+</div>
+</div>
+<div class="auth-pane" id="auth-register">
+<label for="authRegEmail">Correo electrónico</label>
+<input id="authRegEmail" type="email" autocomplete="email" placeholder="tu@correo.com">
+<label for="authRegPassword">Contraseña (mínimo 6 caracteres)</label>
+<input id="authRegPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña">
+<button class="soft gold" id="authRegister" type="button">Crear cuenta</button>
+</div>
+<div class="auth-pane" id="auth-link">
+<label for="authLinkEmail">Correo electrónico</label>
+<input id="authLinkEmail" type="email" autocomplete="email" placeholder="tu@correo.com">
+<button class="soft gold" id="authSendLink" type="button">Enviarme un enlace de acceso</button>
+<p class="auth-note">Abre el enlace en este navegador. Si cambias de dispositivo, se te pedirá confirmar tu correo.</p>
+</div>
+<hr style="border:0;border-top:1px solid #35445b;margin:16px 0">
+<div class="auth-actions">
+<button class="soft" id="authGoogle" type="button">🌐 Continuar con Google</button>
+<button class="soft" id="authGuest" type="button">👤 Continuar como invitado</button>
+</div>
+</div>
+<div id="authSignedIn" hidden>
+<p>Sesión activa: <strong id="authUser">
+</strong>
+</p>
+<p class="auth-note" id="authAccountType">
+</p>
+<div class="auth-actions">
+<button class="soft gold" id="authVerify" type="button">Verificar correo</button>
+<button class="soft" id="authLogout" type="button">Cerrar sesión</button>
+</div>
+</div>
+<div class="auth-msg" id="authStatus" role="status" aria-live="polite">Preparando autenticación segura…</div>
+<p class="auth-note">Tus proyectos actuales siguen guardándose solo en este dispositivo. La sincronización en la nube aún no está disponible. No introduzcas datos confidenciales en las herramientas.</p>
+</div>
+<div class="panel">
+<label>Tu nombre</label>
+<input id="username" placeholder="Nombre para personalizar la app">
+<label>País o región</label>
+<select id="country">
+<option value="EC">Ecuador</option>
+<option value="MX">México</option>
+<option value="US">Estados Unidos</option>
+<option value="ES">España</option>
+<option value="CO">Colombia</option>
+<option value="PE">Perú</option>
+<option value="AR">Argentina</option>
+<option value="BR">Brasil</option>
+<option value="other">Otro país</option>
+</select>
+<label>Moneda de trabajo</label>
+<select id="currency">
+<option>USD</option>
+<option>EUR</option>
+<option>MXN</option>
+<option>COP</option>
+<option>PEN</option>
+<option>ARS</option>
+<option>BRL</option>
+<option>GBP</option>
+</select>
+<button class="soft gold" onclick="saveProfile()">Guardar preferencias</button>
+</div>
+<div class="panel">
+<h3>✦ Motor de IA · Gemini</h3>
+<details>
+<summary>Configuración y pruebas del laboratorio</summary>
+<p class="muted">Conexión mediante Firebase AI Logic. Para proteger las solicitudes, pega la <b>clave pública de sitio</b> de Fraud Defense que creaste en Google Cloud (no pegues claves secretas ni claves API privadas).</p>
+<label for="siteKeyInput">Clave pública de sitio (App Check)</label>
+<input id="siteKeyInput" type="text" placeholder="Clave pública que comienza con 6L…" autocomplete="off" spellcheck="false">
+<div class="row">
+<button class="soft gold" id="activateGemini" type="button">Activar Gemini en este dispositivo</button>
+<button class="soft" id="testGemini" type="button">Probar conexión</button>
+</div>
+<div class="row">
+<button class="soft" id="checkAppCheck" type="button">Verificar App Check</button>
+<button class="soft" id="copyDiagnostic" type="button">Copiar diagnóstico</button>
+</div>
+<label for="aiDebugLog">Detalle técnico (sin claves ni tokens)</label>
+<textarea id="aiDebugLog" readonly style="min-height:85px" placeholder="Los errores técnicos aparecerán aquí; no se mostrarán claves ni tokens.">
+</textarea>
+<p id="aiSetupStatus" role="status" class="muted">La clave pública se guarda solo en este navegador. No hay cobros ni sincronización de proyectos activos.</p>
+<p class="muted">Modelo de texto de prueba: Gemini 3.5 Flash-Lite. La disponibilidad y cuota gratuita dependen de Google y del proyecto Firebase. Límite preventivo local: 10 solicitudes por día por navegador; no es un límite seguro de servidor.</p>
+</details>
+</div>
+<div class="panel">
+<h3>Privacidad y datos</h3>
+<p class="muted">Los proyectos se guardan en almacenamiento local del navegador; otros usuarios del mismo dispositivo podrían acceder a ellos. No guardes información confidencial.</p>
+<button class="soft danger" onclick="wipe()">Borrar todos mis datos locales</button>
+</div>
+</section>
+</main>
+<nav class="bottom">
+<button id="bhome" class="on" onclick="go('home')">⌂<br>Inicio</button>
+<button id="btools" onclick="go('tools')">▦<br>Herramientas</button>
+<button id="bprojects" onclick="go('projects')">▤<br>Proyectos</button>
+<button id="bpremium" onclick="go('premium')">✦<br>Premium</button>
+<button id="bprofile" onclick="go('profile')">◉<br>Perfil</button>
+</nav>
+<script type="module" src="js/app.js">
+</script>
+<script type="module" src="js/auth.js">
+</script>
+<script type="module" src="js/ai.js">
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "nexaone-ai",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "description": "NexaOne AI: proyecto de desarrollo recuperado de la versi\u00f3n 0.9.",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}
