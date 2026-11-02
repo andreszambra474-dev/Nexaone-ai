@@ -1,27 +1,30 @@
-# NexaOne AI — servidor de cuentas (etapa inicial)
+# NexaOne AI — preparación del servidor de cuentas
 
-Este cambio prepara una Netlify Function de **solo lectura para el cliente** en `/.netlify/functions/account`. Verifica el Firebase ID token en el servidor y crea el perfil gratuito si no existe. **No genera imágenes, no concede créditos ni confirma pagos**.
+La rama de desarrollo contiene `netlify/functions/account.mjs`, un endpoint **POST** `/.netlify/functions/account` que verifica un Firebase ID token, crea el documento `users/{uid}` de forma transaccional si no existe y devuelve `uid`, `plan`, `credits` e `imageWelcomeUsed`. No genera imágenes ni procesa pagos.
 
-## Requisitos
+## Configuración privada en Netlify
 
-1. Netlify debe construir desde la raíz del repositorio, con directorio de publicación `public` y funciones en `netlify/functions`.
-2. Dependencia de servidor `firebase-admin` instalada mediante npm.
-3. Variable de entorno **privada** `FIREBASE_SERVICE_ACCOUNT_JSON`, con JSON completo de una cuenta de servicio del proyecto Firebase correcto. Configurar **solo en Netlify**, con alcance Functions; jamás en `public/`, GitHub ni en un chat. Restringir acceso a los secretos en Netlify. Preferir una identidad con permisos mínimos cuando se configure.
-4. Mantener las reglas de Firestore `allow read, write: if false;` para clientes. El SDK de administrador usa permisos IAM y no está sujeto a esas reglas.
-5. Verificar despliegue en un entorno de pruebas antes de fusionar a `main`.
+Instalar las dependencias npm definidas en `package.json` (incluye `firebase-admin`). Configurar estas variables **solo en el entorno de servidor de Netlify**:
+
+- `FIREBASE_PROJECT_ID`: ID del proyecto Firebase.
+- `FIREBASE_CLIENT_EMAIL`: email de una cuenta de servicio con los permisos mínimos necesarios.
+- `FIREBASE_PRIVATE_KEY`: clave privada de esa cuenta de servicio, guardada como secreto en Netlify, nunca en el repositorio, navegador ni chat.
+
+La función interpreta secuencias `\\n` de la clave privada. La configuración debe probarse en un despliegue de prueba. Mantener las reglas Firestore `allow read, write: if false;` para clientes; el SDK Admin utiliza IAM y no las reglas de cliente.
 
 ## Contrato
 
-`GET /.netlify/functions/account` con cabecera `Authorization: Bearer <Firebase ID token>`.
+`POST /.netlify/functions/account` con `Authorization: Bearer <Firebase ID token>`.
 
-Respuesta autenticada: `{uid, plan, creditBalance, welcomeImageGranted}`. No devuelve email ni datos privados de pagos.
+- 200: `{uid, plan, credits, imageWelcomeUsed}`
+- 401: token ausente o inválido
+- 405: método no permitido
+- 503: error de configuración o servidor
 
-Sin token: 401. Fallo de configuración o base de datos: 503. Método distinto a GET: 405.
+## Pendiente antes de producción
 
-## Advertencias
-
-- El cliente todavía no invoca este endpoint. Falta integrar la UI y probar la autenticación real.
-- La primera imagen gratuita **no se asigna aquí**; será una operación transaccional separada cuando haya generación real.
-- No activar cobros ni permitir manipulación de créditos desde el navegador.
-- No se han probado aún en Netlify los permisos de la cuenta de servicio, la instalación npm ni los tiempos de ejecución.
-- El registro automático de perfiles en GET es una decisión provisional para pruebas: antes del lanzamiento se debe valorar un POST idempotente con protección antiabuso.
+- Conectar la UI a este endpoint con el token de la sesión real.
+- Probar instalación npm, ejecución en Netlify y reglas IAM.
+- Implementar cuotas, consumo transaccional, generación real de imágenes, PayPal y webhooks.
+- Evaluar protección antiabuso y minimización de datos personales.
+- No fusionar ni desplegar esta rama hasta validar la función y los cambios visuales.
