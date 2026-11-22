@@ -18,6 +18,26 @@ function scheduleDraft(){draftSaver.schedule(current[0],fields(),$('result').val
 $('result').addEventListener('input',scheduleDraft);
 window.addEventListener('pagehide',()=>draftSaver.flush());
 window.nexaAIContext=()=>({tool:current,values:fields()});window.nexaAISaveDraft=()=>scheduleDraft();
+
+// Normaliza Markdown para un editor de texto plano, sin alterar el contenido.
+function cleanMarkdown(input){
+ return String(input??'').replace(/\r\n/g,'\n')
+  .replace(/^\s{0,3}#{1,6}\s+/gm,'')
+  .replace(/\*\*([^\n*]+)\*\*/g,'$1')
+  .replace(/__([^\n_]+)__/g,'$1')
+  .replace(/(?<!\*)\*([^\n*]+)\*(?!\*)/g,'$1')
+  .replace(/(?<!_)_([^\n_]+)_(?!_)/g,'$1')
+  .replace(/^\s*([-*_]\s*){3,}$/gm,'')
+  .replace(/^\s*>\s?/gm,'')
+  .replace(/\n{3,}/g,'\n\n').trim();
+}
+function cleanResult(){
+ const field=$('result');
+ if(!field.value.trim())return alert('Todavía no hay texto que limpiar.');
+ field.value=cleanMarkdown(field.value);
+ scheduleDraft();
+}
+
 function generate(){let f=fields();$('result').value=create(current[0],f,$('currency').value);scheduleDraft()}
 function projects(){const p=getJSON(KEY,[]);return Array.isArray(p)?p:[]}function saveProject(){if(!$('result').value.trim())return alert('Genera o escribe contenido primero.');let p=projects(),item={id:loadedId||(globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2)),tool:current[0],title:current[2]+' · '+new Date().toLocaleDateString(),fields:fields(),text:$('result').value,updated:new Date().toISOString()};p=p.filter(x=>x.id!==item.id);p.unshift(item);try{localStorage.setItem(KEY,JSON.stringify(p));loadedId=item.id;alert('Proyecto guardado en este dispositivo.')}catch{alert('No se pudo guardar: espacio local insuficiente.')}}
 function renderProjects(){$('projectList').innerHTML=projects().map(p=>`<div class="panel"><h3>${safe(p.title)}</h3><p class="muted">${safe(p.updated?.slice(0,10)||'')}</p><button class="soft" data-load="${safe(p.id)}">Abrir</button> <button class="soft danger" data-del="${safe(p.id)}">Eliminar</button></div>`).join('')||'<div class="panel">Todavía no hay proyectos guardados.</div>';$('projectList').querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{let p=projects().find(x=>x.id===b.dataset.load);if(!p)return;openTool(p.tool);loadedId=p.id;Object.entries(p.fields||{}).forEach(([k,v])=>{if($('f_'+k))$('f_'+k).value=v});$('result').value=p.text;scheduleDraft()});$('projectList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('¿Eliminar proyecto?')){localStorage.setItem(KEY,JSON.stringify(projects().filter(x=>x.id!==b.dataset.del)));renderProjects()}})}
@@ -40,7 +60,8 @@ async function importAll(ev){
   finally{ev.target.value=''}
 }
 function saveProfile(){localStorage.setItem(PROFILE,JSON.stringify({username:$('username').value,country:$('country').value,currency:$('currency').value}));alert('Preferencias guardadas.')}function wipe(){if(!confirm('¿Borrar proyectos, borradores y preferencias locales de NexaOne? Esta acción no elimina tu cuenta.'))return;draftSaver.cancel();Object.keys(localStorage).filter(k=>k.startsWith('nexa')).forEach(k=>localStorage.removeItem(k));location.reload()}
-$('plans').innerHTML=[['Gratis','US$0','1 imagen única de bienvenida por cuenta (pendiente de activación)'],['Nexa Start','US$2.99/mes','100 créditos/mes · hasta 5 imágenes/mes'],['Nexa Plus','US$5.99/mes','250 créditos/mes · hasta 12 imágenes/mes'],['Nexa Pro','US$11.99/mes','600 créditos/mes · hasta 30 imágenes/mes']].map(x=>`<div class="panel plan"><h3>${x[0]}</h3><h2>${x[1]}</h2><p>${x[2]}</p><button class="soft" disabled>Próximamente · sin cobros</button></div>`).join('');$('countTools').textContent=tools.length+' herramientas';$('featured').innerHTML=tools.slice(0,4).map(t=>`<button class="tile" onclick="openTool('${t[0]}')">${t[1]}<strong>${safe(t[2])}</strong><span>Abrir →</span></button>`).join('');let profile=getJSON(PROFILE,{});['username','country','currency'].forEach(k=>{if(profile[k])$(k).value=profile[k]});renderTools();
+$('plans').innerHTML=[['Gratis','US$0','1 imagen de bienvenida por cuenta verificada (pendiente de implementación)'],['Básico','US$5,99/mes','Generación de textos y futuras imágenes con límites mensuales por definir'],['Plus','US$12,99/mes','Más capacidad de textos e imágenes; cuotas por definir'],['Pro','US$19,99/mes','Uso profesional con límites mensuales por definir'],['Ultra Max','US$29,99/mes','Uso intensivo para empresas; límites y condiciones por definir']].map(x=>`<div class="panel plan"><h3>${x[0]}</h3><h2>${x[1]}</h2><p>${x[2]}</p><button class="soft" disabled>Próximamente · sin cobros</button></div>`).join('');$('countTools').textContent=tools.length+' herramientas';$('featured').innerHTML=tools.slice(0,4).map(t=>`<button class="tile" onclick="openTool('${t[0]}')">${t[1]}<strong>${safe(t[2])}</strong><span>Abrir →</span></button>`).join('');let profile=getJSON(PROFILE,{});['username','country','currency'].forEach(k=>{if(profile[k])$(k).value=profile[k]});renderTools();
 
 
-Object.assign(window,{go,renderTools,openTool,generate,saveProject,copyText,downloadText,printText,exportAll,importAll,saveProfile,wipe});
+window.nexaCleanMarkdown=cleanMarkdown;
+Object.assign(window,{go,renderTools,openTool,generate,cleanResult,saveProject,copyText,downloadText,printText,exportAll,importAll,saveProfile,wipe});

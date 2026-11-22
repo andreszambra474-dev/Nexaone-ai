@@ -3,7 +3,7 @@
   "version": "0.10.0",
   "private": true,
   "type": "module",
-  "description": "NexaOne AI: proyecto de desarrollo recuperado de la versi\u00f3n 0.9.",
+  "description": "NexaOne AI: proyecto de desarrollo recuperado de la versión 0.9.",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "start": "node scripts/dev-server.mjs",
@@ -13,5 +13,8 @@
   "engines": {
     "node": ">=22"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
 }
