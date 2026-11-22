@@ -13,7 +13,9 @@ button.addEventListener("click",async()=>{
     const {initializeApp,getApps}=await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-app.js`);
     const {getAuth}=await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-auth.js`);
     const app=getApps()[0]||initializeApp(firebaseConfig);
-    const user=getAuth(app).currentUser;
+    const auth=getAuth(app);
+    await auth.authStateReady();
+    const user=auth.currentUser;
     if(!user){status.textContent="Primero inicia sesión en Perfil.";return;}
     await user.reload();
     if(!user.emailVerified){status.textContent="Verifica tu correo electrónico antes de generar imágenes.";return;}
