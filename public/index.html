@@ -92,7 +92,7 @@
 </div>
 </div>
 </section>
-<section id="projects" class="section">
+<section id="images" class="section"><h2>Generador de imágenes IA · Prueba</h2><div class="panel"><p class="muted">Inicia sesión con un correo verificado. El servidor controla la imagen gratuita y los créditos.</p><label for="imagePrompt">Describe tu imagen</label><textarea id="imagePrompt" maxlength="2000" style="min-height:120px" placeholder="Retrato profesional de una creadora digital, iluminación de estudio"></textarea><button id="imageGenerate" class="soft gold" type="button">Generar imagen real</button><p id="imageStatus" role="status" aria-live="polite" class="muted">Servicio pendiente de configuración y pruebas.</p><div id="imageResult" hidden><img id="generatedImage" alt="Imagen generada con inteligencia artificial" style="display:block;max-width:100%;height:auto;border-radius:12px;margin:12px 0"><a id="imageDownload" class="soft gold" download="nexaone-imagen.png">Descargar imagen</a></div></div></section><section id="projects" class="section">
 <h2>Mis proyectos</h2>
 <p class="muted">Guardados únicamente en este navegador. Puedes abrirlos, exportarlos o eliminarlos.</p>
 <div class="row">
@@ -235,12 +235,13 @@
 <nav class="bottom">
 <button id="bhome" class="on" onclick="go('home')">⌂<br>Inicio</button>
 <button id="btools" onclick="go('tools')">▦<br>Herramientas</button>
-<button id="bprojects" onclick="go('projects')">▤<br>Proyectos</button>
+<button id="bimages" onclick="go('images')">▧<br>Imágenes</button><button id="bprojects" onclick="go('projects')">▤<br>Proyectos</button>
 <button id="bpremium" onclick="go('premium')">✦<br>Premium</button>
 <button id="bprofile" onclick="go('profile')">◉<br>Perfil</button>
 </nav>
 <script type="module" src="js/app.js">
 </script>
+<script type="module" src="js/images.js"></script>
 <script type="module" src="js/auth.js">
 </script>
 <script type="module" src="js/ai.js">

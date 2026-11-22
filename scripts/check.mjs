@@ -10,6 +10,9 @@ for (const dir of ['public/js', 'scripts', 'tests']) {
     if (/\.(m?js)$/.test(file)) execFileSync(process.execPath, ['--check', path.join(root, dir, file)], { stdio: 'pipe' });
   }
 }
+for (const file of await readdir(path.join(root, 'netlify/functions'))) {
+  if (/\.mjs$/.test(file)) execFileSync(process.execPath, ['--check', path.join(root, 'netlify/functions', file)], { stdio: 'pipe' });
+}
 const html = await readFile(path.join(publicDir, 'index.html'), 'utf8');
 for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
   if (/^(?:https?:|data:|mailto:)/.test(match[1])) continue;
