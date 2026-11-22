@@ -4,15 +4,32 @@ async function startAI(){
 
 const {initializeApp,getApps} = await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-app.js`);
 const {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken} = await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-app-check.js`);
-const {getAI,getGenerativeModel,GoogleAIBackend} = await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-ai.js`);
+const {getAI,getGenerativeModel,GoogleAIBackend,ResponseModality} = await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-ai.js`);
 const el=id=>document.getElementById(id),KEY='nexaone-appcheck-public-site-key',LIMIT=10;
-let model=null,appCheck=null,working=false;
+let model=null,imageModel=null,appCheck=null,working=false;
 const say=(s)=>{el('geminiStatus').textContent=s;el('aiSetupStatus').textContent=s};
 const today=()=>new Date().toLocaleDateString('en-CA');
 const used=()=>{try{const x=JSON.parse(localStorage.getItem('nexaone-ai-usage')||'{}');return x.day===today()?x.count||0:0}catch{return 0}};
 const count=()=>localStorage.setItem('nexaone-ai-usage',JSON.stringify({day:today(),count:used()+1}));
 function init(){if(model)return true;const key=(el('siteKeyInput').value||'').trim();if(!key){say('Para activar Gemini, pega primero la clave pública de sitio de Fraud Defense en Perfil.');return false}if(!/^6L[\w-]{15,}$/.test(key)){say('La clave pública de sitio no parece válida. Copia el ID de la clave de Google Cloud, no una clave secreta.');return false}
- try{const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(firebaseConfig);appCheck=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});const ai=getAI(app,{backend:new GoogleAIBackend()});model=getGenerativeModel(ai,{model:GEMINI_MODEL});localStorage.setItem(KEY,key);say('Gemini configurado. Pulsa Probar conexión para verificar el servicio y las cuotas.');return true}catch(e){console.warn('Gemini init',e.code||'ai/initialization-failed');say('No se pudo inicializar Gemini: '+safeError(e.message||e).slice(0,180));return false}}
+ try{const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(firebaseConfig);appCheck=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});const ai=getAI(app,{backend:new GoogleAIBackend()});model=getGenerativeModel(ai,{model:GEMINI_MODEL});imageModel=getGenerativeModel(ai,{model:'gemini-nano-banana-2.1',generationConfig:{responseModalities:[ResponseModality.IMAGE]}});localStorage.setItem(KEY,key);say('Gemini configurado. Pulsa Probar conexión para verificar el servicio y las cuotas.');return true}catch(e){console.warn('Gemini init',e.code||'ai/initialization-failed');say('No se pudo inicializar Gemini: '+safeError(e.message||e).slice(0,180));return false}}
+
+// Experimental image generation preview. No credits or free-image entitlement are granted here.
+// Keep this action disabled until server-side quota enforcement and cost controls are deployed.
+async function generateImagePreview(prompt){
+ if(!imageModel||!appCheck)throw Error('Primero activa Gemini y App Check.');
+ if(!prompt?.trim())throw Error('Escribe una descripción para la imagen.');
+ await getToken(appCheck,false);
+ const result=await imageModel.generateContent(prompt.trim());
+ const response=result?.response||result;
+ const parts=typeof response?.inlineDataParts==='function'?response.inlineDataParts():[];
+ const part=parts?.[0]?.inlineData;
+ if(!part?.data||!/^image\//.test(part.mimeType||''))throw Error('Gemini no devolvió una imagen.');
+ return {mimeType:part.mimeType,data:part.data};
+}
+window.nexaImagePreviewAvailable=false; // Backend credit ledger and billing verification required.
+window.nexaGenerateImagePreview=generateImagePreview;
+
 function promptForTool(){
 const d=window.nexaAIContext?.();if(!d)throw Error('No se pudo leer la herramienta actual.');const {tool,values}=d;
 const localOnly=['budget','pricing','quote'].includes(tool[0]);if(localOnly)throw Error('Esta herramienta realiza cálculos o cotizaciones locales. Usa «Plantilla local» para evitar cifras inventadas.');
