@@ -8,7 +8,8 @@ function getAdmin() {
     const raw=process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
     if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not configured");
     const account=JSON.parse(raw);
-    admin.initializeApp({credential:admin.credential.cert(account)});
+    if (account.project_id!==process.env.FIREBASE_PROJECT_ID) throw new Error("SERVICE_ACCOUNT_PROJECT_MISMATCH");
+    admin.initializeApp({credential:admin.credential.cert(account),projectId:process.env.FIREBASE_PROJECT_ID});
   }
   return admin;
 }
@@ -25,7 +26,15 @@ export const handler = async (event) => {
     const verified=await auth.verifyIdToken(token,true);
     uid=verified.uid;
     if (!verified.email_verified) return reply(403,{error:"Verify your email before generating images"});
-  } catch {return reply(401,{error:"Invalid or expired session"});}
+  } catch(e) {
+    const code=String(e.code||"");
+    console.error("IMAGE_AUTH_FAILURE",code,String(e.message||"").slice(0,160));
+    if(String(e.message||"").includes("SERVICE_ACCOUNT_PROJECT_MISMATCH")) return reply(503,{error:"Firebase server project mismatch. Check service account configuration."});
+    if(code==="auth/id-token-expired") return reply(401,{error:"Firebase token expired. Refresh your session."});
+    if(code==="auth/id-token-revoked") return reply(401,{error:"Firebase session revoked. Sign in again."});
+    if(code==="auth/argument-error"||code==="auth/invalid-id-token") return reply(401,{error:"Firebase ID token rejected. Check Firebase project."});
+    return reply(503,{error:"Firebase server authentication failed. Check Netlify function logs.",code:"FIREBASE_ADMIN_AUTH_ERROR"});
+  }
   let prompt;
   try {
     const body=JSON.parse(event.body||"{}");
