@@ -252,6 +252,27 @@ function wire() {
     send();
   });
   $('chatAttach')?.addEventListener('click', () => $('chatImageInput')?.click());
+  $('chatMic')?.addEventListener('click', () => {
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Speech) { setStatus('El dictado por voz no está disponible en este navegador. Puedes usar el micrófono del teclado.', true); return; }
+    const recognition = new Speech();
+    recognition.lang = document.documentElement.lang?.startsWith('en') ? 'en-US' : 'es-EC';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setStatus('Escuchando… Habla ahora.');
+    recognition.onresult = event => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      const input = $('chatInput');
+      if (input && transcript) {
+        input.value = [input.value.trim(), transcript].filter(Boolean).join(' ');
+        input.focus();
+        setStatus('Dictado listo. Revisa el texto y pulsa Enviar.');
+      }
+    };
+    recognition.onerror = () => setStatus('No se pudo completar el dictado. Revisa el permiso del micrófono.', true);
+    recognition.onend = () => { if ($('chatStatus')?.textContent === 'Escuchando… Habla ahora.') setStatus('Dictado finalizado.'); };
+    try { recognition.start(); } catch { setStatus('No se pudo iniciar el micrófono.', true); }
+  });
   $('chatImageInput')?.addEventListener('change', event => {
     const file = event.target.files?.[0];
     if (!file) return;
