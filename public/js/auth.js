@@ -17,8 +17,15 @@ el('authGoogle').onclick=()=>run(async()=>{if(auth.currentUser?.isAnonymous){awa
 el('authGuest').onclick=()=>run(async()=>{await signInAnonymously(auth);status('Entraste como invitado. Puedes probar las herramientas.')});
 el('authLogout').onclick=()=>run(async()=>{await signOut(auth);status('Sesión cerrada.')});
 el('authVerify').onclick=()=>run(async()=>{if(!auth.currentUser?.email)throw Error('No hay correo para verificar.');await sendEmailVerification(auth.currentUser);status('Te enviamos un correo de verificación.')});
-onAuthStateChanged(auth,user=>{el('authSignedOut').hidden=!!user&&!user.isAnonymous;el('authSignedIn').hidden=!user;if(user){el('authUser').textContent=user.isAnonymous?'Invitado':(user.displayName||user.email||'Usuario');el('authAccountType').textContent=user.isAnonymous?'Cuenta de invitado: vincúlala a Google o crea una cuenta con correo para conservar el acceso.':('Correo verificado: '+(user.emailVerified?'sí':'pendiente'));el('authVerify').hidden=user.isAnonymous||user.emailVerified;status(user.isAnonymous?'Sesión de invitado. Puedes vincularla usando Crear cuenta o Google.':'Sesión activa con Firebase.')}else{status('Firebase listo. Elige cómo deseas entrar.') }});
+function emitAuth(user){
+const google=(user?.providerData||[]).some(p=>p.providerId==='google.com');
+const detail=user?{uid:user.uid,email:user.email||'',displayName:user.displayName||'',emailVerified:!!user.emailVerified,google,getToken:()=>user.getIdToken()}:null;
+window.nexaOneAuth={user,detail,getToken:()=>user?user.getIdToken():Promise.resolve('')};
+window.dispatchEvent(new CustomEvent('nexaone:auth',{detail}));
+}
+onAuthStateChanged(auth,user=>{el('authSignedOut').hidden=!!user&&!user.isAnonymous;el('authSignedIn').hidden=!user;if(user){el('authUser').textContent=user.isAnonymous?'Invitado':(user.displayName||user.email||'Usuario');const google=(user.providerData||[]).some(p=>p.providerId==='google.com');el('authAccountType').textContent=user.isAnonymous?'Cuenta de invitado: vincúlala a Google o crea una cuenta con correo para conservar el acceso.':('Acceso: '+(google?'Google · ':'correo · ')+'correo verificado: '+(user.emailVerified?'sí':'pendiente'));el('authVerify').hidden=user.isAnonymous||user.emailVerified;status(user.isAnonymous?'Sesión de invitado. Puedes vincularla usando Crear cuenta o Google.':'Sesión activa con Firebase.')}else{status('Firebase listo. Elige cómo deseas entrar.')}emitAuth(user)});
 (async()=>{try{await getRedirectResult(auth);if(isSignInWithEmailLink(auth,location.href)){let email=localStorage.getItem('nexaone-auth-link-email');if(!email)email=prompt('Confirma el correo al que enviamos el enlace:');if(email){await signInWithEmailLink(auth,email,location.href);localStorage.removeItem('nexaone-auth-link-email');history.replaceState({},document.title,location.pathname);status('Acceso por correo completado.')}}}catch(e){status(readable(e),true)}})();
 
 }
+window.nexaOneAuth={user:null,detail:null,getToken:()=>Promise.resolve('')};
 startAuth().catch(()=>{document.getElementById("authStatus").textContent="El acceso en línea no está disponible. Puedes seguir usando las herramientas locales.";document.getElementById("authStatus").classList.add("error");document.querySelectorAll("#firebaseAuthBox button").forEach(b=>b.disabled=true);});

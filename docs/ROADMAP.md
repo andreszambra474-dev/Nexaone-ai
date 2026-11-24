@@ -1,4 +1,8 @@
-# Próximos hitos
+# Hitos (actualizado en v0.11.0)
+
+Ya implementados en esta rama: asistente conversacional con degradación local, Functions de chat e imágenes, verificación Firebase Admin, welcome-image única con transacción, editor de imágenes y ruteo `/api/*`. Todavía requieren tus credenciales y pruebas en vivo.
+
+## Plan original
 
 ## 1. Proyecto y acceso
 

@@ -1,9 +1,9 @@
 {
   "name": "nexaone-ai",
-  "version": "0.10.0",
+  "version": "0.11.1",
   "private": true,
   "type": "module",
-  "description": "NexaOne AI: proyecto de desarrollo recuperado de la versión 0.9.",
+  "description": "NexaOne AI Studio: 24 herramientas, asistente conversacional 24/7 y estudio de imágenes con Gemini.",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "start": "node scripts/dev-server.mjs",
