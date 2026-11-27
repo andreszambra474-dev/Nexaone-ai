@@ -15,8 +15,8 @@ Copia `.env.example` a la configuración de Netlify (Site configuration → Envi
 | Variable | Uso |
 | --- | --- |
 | `GEMINI_API_KEY` | Habilita respuestas generadas y generación/edición de imágenes. Sin ella, el chat responde en modo local. |
-| `GEMINI_TEXT_MODEL` | Opcional. Por defecto `gemini-3.5-flash-lite`. |
-| `GEMINI_IMAGE_MODEL` | Opcional. Por defecto `gemini-2.5-flash-image`. |
+| `GEMINI_TEXT_MODEL` | Opcional. Por defecto `gemini-3.8-flash`. |
+| `GEMINI_IMAGE_MODEL` | Opcional. Por defecto `gemini-nano-banana-2.1`. |
 | `GEMINI_MAX_OUTPUT_TOKENS` | Opcional, por defecto 1400. |
 | `FIREBASE_PROJECT_ID` | Debe coincidir con `project_id` de la cuenta de servicio. |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | JSON de la cuenta de servicio, entregado como una sola variable secreta. |
