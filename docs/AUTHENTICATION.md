@@ -1,3 +1,5 @@
+> En v0.11 la generación de texto usa `/api/chat` con la clave de servidor; el contenido de este documento sobre App Check corresponde al laboratorio heredado y ya no es obligatorio.
+
 # Autenticación, solicitudes y credenciales
 
 Descripción del código de la versión 0.10.0. La presencia de una integración no confirma que la configuración remota o los proveedores estén habilitados. No se han utilizado cuentas reales durante las pruebas de esta entrega.
