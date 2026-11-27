@@ -22,7 +22,7 @@ Dejar NexaOne AI lista como aplicación de IA similar a ChatGPT/Gemini/Claude/Gr
 ## Decisiones técnicas importantes
 
 - La clave Gemini vive solo en el servidor (`GEMINI_API_KEY` en Netlify); nunca en `public/` ni en el chat.
-- El texto usa por defecto `gemini-3.5-flash-lite`; la imagen usa `gemini-2.5-flash-image`, ambos configurables por variable de entorno.
+- El texto usa por defecto `gemini-3.8-flash`; la imagen usa `gemini-nano-banana-2.1`, ambos configurables por variable de entorno.
 - El límite por IP solo se aplica cuando hay API key real: 60/h invitados y 200/h sesiones verificadas. En modo local no hay límite porque no consume cuota.
 - La imagen de bienvenida exige `email_verified` y proveedor `google.com`. Si Gemini falla, la transacción devuelve el crédito o libera la marca de bienvenida.
 - No se activaron pagos ni suscripciones.
