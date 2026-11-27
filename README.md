@@ -1,5 +1,7 @@
 # NexaOne AI
 
+Modelos Gemini configurados por defecto en esta rama: texto/chat `gemini-3.8-flash`; generación y edición de imágenes `gemini-nano-banana-2.1`.
+
 Versión de desarrollo **0.11.0**, preparada el 24 de noviembre de 2026 a partir de `NexaOne_AI_v09_Laboratorio_Sin_Publicar.zip`.
 
 Aplicación web adaptable al celular con **24 herramientas**, **asistente NexaOne AI disponible 24/7**, generación y edición de imágenes con Gemini, y una imagen de bienvenida única para cuentas verificadas con Google. Conserva la identidad azul y dorada de la versión anterior.
