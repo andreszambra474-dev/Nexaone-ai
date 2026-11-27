@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NEXAONE_SYSTEM_PROMPT,
+  DEFAULT_TEXT_MODEL,
+  DEFAULT_IMAGE_MODEL,
   buildChatRequest,
   buildImageRequest,
   buildToolPrompt,
@@ -19,6 +21,11 @@ import {
 import { localChatReply } from '../public/js/chat-local.js';
 import { tools } from '../public/js/catalog.js';
 import { dataUrlFromImage, demoWelcomeImage, parseDataUrl, requestImage } from '../public/js/image-service.js';
+
+test('Los modelos predeterminados son los modelos Gemini solicitados', () => {
+  assert.equal(DEFAULT_TEXT_MODEL, 'gemini-3.8-flash');
+  assert.equal(DEFAULT_IMAGE_MODEL, 'gemini-nano-banana-2.1');
+});
 
 test('La conversación se normaliza sin inventar roles ni conservar mensajes vacíos', () => {
   const messages = normalizeMessages([
